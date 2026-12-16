@@ -15,8 +15,21 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Base URL - adjust if your LAMPP alias differs
-define('BASE_URL', 'http://localhost/ecommerce');
+// Detect the application's URL path from its actual location.
+// This supports both XAMPP (/ecommerce) and Termux's PHP server (/).
+$projectRoot = realpath(__DIR__ . '/..');
+$documentRoot = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
+$basePath = '';
+
+if ($projectRoot !== false && $documentRoot !== false) {
+    $documentRoot = rtrim($documentRoot, DIRECTORY_SEPARATOR);
+    if ($projectRoot !== $documentRoot
+        && strpos($projectRoot, $documentRoot . DIRECTORY_SEPARATOR) === 0) {
+        $basePath = substr($projectRoot, strlen($documentRoot));
+    }
+}
+
+define('BASE_URL', str_replace(DIRECTORY_SEPARATOR, '/', rtrim($basePath, '/')));
 
 define('SITE_NAME', 'My Store');
 
